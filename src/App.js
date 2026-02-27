@@ -75,7 +75,7 @@ const App = () => {
 
   // Auto-expand Connectivity Link when any of its child items are active
   useEffect(() => {
-    if (['overview', 'policies', 'topology', 'connectivity-portals', 'api-products', 'api-key-approvals'].includes(activeItem)) {
+    if (['overview', 'policies', 'topology', 'connectivity-portals', 'api-products', 'api-key-approvals', 'connectivity-observability'].includes(activeItem)) {
       setIsKuadrantExpanded(true);
     }
   }, [activeItem]);
@@ -205,7 +205,7 @@ const App = () => {
           title="Connectivity Link"
           isExpanded={isKuadrantExpanded}
           onExpand={() => setIsKuadrantExpanded(!isKuadrantExpanded)}
-          isActive={['overview', 'policies', 'topology', 'connectivity-portals', 'api-products', 'api-key-approvals'].includes(activeItem)}
+          isActive={['overview', 'policies', 'topology', 'connectivity-portals', 'api-products', 'api-key-approvals', 'connectivity-observability'].includes(activeItem)}
         >
           <NavItem
             itemId="overview"
@@ -252,6 +252,13 @@ const App = () => {
             onClick={() => setActiveItem('api-key-approvals')}
           >
             API key approval
+          </NavItem>
+          <NavItem
+            itemId="connectivity-observability"
+            isActive={activeItem === 'connectivity-observability'}
+            onClick={() => setActiveItem('connectivity-observability')}
+          >
+            Observability
           </NavItem>
         </NavExpandable>
         <NavExpandable
@@ -404,6 +411,8 @@ const App = () => {
         return <ObservabilityPage />;
       case 'api-key-approvals':
         return <APIKeyApprovalsPage />;
+      case 'connectivity-observability':
+        return <ObservabilityPage context="connectivity" />;
       case 'overview':
       default:
         return (
