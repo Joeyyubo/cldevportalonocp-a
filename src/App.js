@@ -75,14 +75,14 @@ const App = () => {
 
   // Auto-expand Connectivity Link when any of its child items are active
   useEffect(() => {
-    if (['overview', 'policies', 'topology'].includes(activeItem)) {
+    if (['overview', 'policies', 'topology', 'connectivity-portals', 'api-products', 'api-key-approvals'].includes(activeItem)) {
       setIsKuadrantExpanded(true);
     }
   }, [activeItem]);
 
   // Auto-expand Dev portal when any of its child items are active
   useEffect(() => {
-    if (['internal-portals', 'api-products', 'api-access', 'api-key-approvals', 'observability'].includes(activeItem)) {
+    if (['internal-portals', 'api-access', 'observability'].includes(activeItem)) {
       setIsInternalPortalExpanded(true);
     }
   }, [activeItem]);
@@ -170,7 +170,7 @@ const App = () => {
             whiteSpace: 'nowrap'
           }}
         >
-          proposal-C
+          proposal-A
         </span>
       </div>
 
@@ -205,7 +205,7 @@ const App = () => {
           title="Connectivity Link"
           isExpanded={isKuadrantExpanded}
           onExpand={() => setIsKuadrantExpanded(!isKuadrantExpanded)}
-          isActive={['overview', 'policies', 'topology'].includes(activeItem)}
+          isActive={['overview', 'policies', 'topology', 'connectivity-portals', 'api-products', 'api-key-approvals'].includes(activeItem)}
         >
           <NavItem
             itemId="overview"
@@ -228,12 +228,37 @@ const App = () => {
           >
             Topology
           </NavItem>
+          <NavItem
+            itemId="connectivity-portals"
+            isActive={activeItem === 'connectivity-portals'}
+            onClick={() => {
+              setActiveItem('connectivity-portals');
+              setSelectedPortal(null);
+              setSelectedApiDetails(null);
+            }}
+          >
+            Portals management
+          </NavItem>
+          <NavItem
+            itemId="api-products"
+            isActive={activeItem === 'api-products'}
+            onClick={() => setActiveItem('api-products')}
+          >
+            API products
+          </NavItem>
+          <NavItem
+            itemId="api-key-approvals"
+            isActive={activeItem === 'api-key-approvals'}
+            onClick={() => setActiveItem('api-key-approvals')}
+          >
+            API key approval
+          </NavItem>
         </NavExpandable>
         <NavExpandable
           title="Dev portal"
           isExpanded={isInternalPortalExpanded}
           onExpand={() => setIsInternalPortalExpanded(!isInternalPortalExpanded)}
-          isActive={['internal-portals', 'api-products', 'api-access', 'api-key-approvals', 'observability'].includes(activeItem)}
+          isActive={['internal-portals', 'api-access', 'observability'].includes(activeItem)}
         >
           <NavItem
             itemId="internal-portals"
@@ -244,14 +269,7 @@ const App = () => {
               setSelectedApiDetails(null);
             }}
           >
-            Portals
-          </NavItem>
-          <NavItem
-            itemId="api-products"
-            isActive={activeItem === 'api-products'}
-            onClick={() => setActiveItem('api-products')}
-          >
-            API products
+            Internal APIs
           </NavItem>
           <NavItem
             itemId="api-access"
@@ -259,13 +277,6 @@ const App = () => {
             onClick={() => setActiveItem('api-access')}
           >
             My API keys
-          </NavItem>
-          <NavItem
-            itemId="api-key-approvals"
-            isActive={activeItem === 'api-key-approvals'}
-            onClick={() => setActiveItem('api-key-approvals')}
-          >
-            API key approval
           </NavItem>
           <NavItem
             itemId="observability"
@@ -342,23 +353,49 @@ const App = () => {
         return <PoliciesPage />;
       case 'topology':
         return <TopologyPage />;
+      case 'connectivity-portals':
+        if (selectedApiDetails) {
+          return (
+            <APIDetailsPage
+              apiName={selectedApiDetails}
+              onBack={() => setSelectedApiDetails(null)}
+              breadcrumbParent="Portals management"
+            />
+          );
+        }
+        if (selectedPortal === 'Internal APIs') {
+          return <PortalPage onApiNameClick={setSelectedApiDetails} onBack={() => setSelectedPortal(null)} />;
+        }
+        if (selectedPortal) {
+          return <PortalDetailPage portalName={selectedPortal} onBack={() => setSelectedPortal(null)} />;
+        }
+        return (
+          <PortalsManagementPage
+            onPortalClick={(portalName) => {
+              setSelectedPortal(portalName);
+              if (portalName === 'Internal APIs') {
+                setActiveItem('internal-portals');
+              }
+            }}
+          />
+        );
       case 'internal-portals':
         if (selectedApiDetails) {
           return (
             <APIDetailsPage
               apiName={selectedApiDetails}
               onBack={() => setSelectedApiDetails(null)}
-              breadcrumbParent="Portals"
+              breadcrumbParent="Internal APIs"
             />
           );
         }
-        if (selectedPortal === 'Internal portal') {
+        if (selectedPortal === 'Internal APIs') {
           return <PortalPage onApiNameClick={setSelectedApiDetails} onBack={() => setSelectedPortal(null)} />;
         }
         if (selectedPortal) {
           return <PortalDetailPage portalName={selectedPortal} onBack={() => setSelectedPortal(null)} />;
         }
-        return <PortalsManagementPage onPortalClick={setSelectedPortal} />;
+        return <PortalPage onApiNameClick={setSelectedApiDetails} onBack={() => {}} />;
       case 'api-products':
         return <APIProductsPage />;
       case 'api-access':

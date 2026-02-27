@@ -274,7 +274,7 @@ components:
 `;
 };
 
-const APIDetailsPage = ({ apiName, onBack, breadcrumbParent = 'Portals' }) => {
+const APIDetailsPage = ({ apiName, onBack, breadcrumbParent = 'Portals management' }) => {
   const [activeTabKey, setActiveTabKey] = useState('overview');
   const details = getDetails(apiName);
 

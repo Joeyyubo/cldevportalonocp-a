@@ -7,13 +7,12 @@ import {
   ToolbarItem,
   Flex,
   Button,
-  Breadcrumb,
-  BreadcrumbItem,
   Dropdown,
   DropdownItem,
   DropdownList,
   MenuToggle,
-  Icon
+  Icon,
+  SearchInput
 } from '@patternfly/react-core';
 import {
   Table,
@@ -52,23 +51,12 @@ const apiData = API_NAMES.map((name, i) => ({
 
 const PortalPage = ({ onApiNameClick, onBack }) => {
   const [lifecycleDropdownOpen, setLifecycleDropdownOpen] = useState(false);
+  const [searchValue, setSearchValue] = useState('');
 
   return (
     <>
       <PageSection variant="light">
-        {onBack && (
-          <Breadcrumb style={{ marginBottom: '16px' }}>
-            <BreadcrumbItem
-              onClick={onBack}
-              isLink
-              style={{ color: '#0066cc', cursor: 'pointer', textDecoration: 'underline' }}
-            >
-              Portals
-            </BreadcrumbItem>
-            <BreadcrumbItem isActive>Internal portal</BreadcrumbItem>
-          </Breadcrumb>
-        )}
-        <Title headingLevel="h1" size="2xl">Internal portal</Title>
+        <Title headingLevel="h1" size="2xl">Internal APIs</Title>
         <p style={{ marginTop: '8px', color: 'var(--pf-v5-global--Color--200)' }}>
           View the organization internal available APIs.
         </p>
@@ -78,7 +66,7 @@ const PortalPage = ({ onApiNameClick, onBack }) => {
         <Toolbar>
           <ToolbarContent>
             <ToolbarItem>
-              <Flex alignItems={{ default: 'alignItemsCenter' }}>
+              <Flex alignItems={{ default: 'alignItemsCenter' }} gap={{ default: 'gapMd' }}>
                 <Dropdown
                   isOpen={lifecycleDropdownOpen}
                   onOpenChange={(open) => setLifecycleDropdownOpen(open)}
@@ -103,6 +91,13 @@ const PortalPage = ({ onApiNameClick, onBack }) => {
                     ))}
                   </DropdownList>
                 </Dropdown>
+                <SearchInput
+                  placeholder="Search"
+                  value={searchValue}
+                  onChange={(_, value) => setSearchValue(value)}
+                  onClear={() => setSearchValue('')}
+                  style={{ width: '100%', maxWidth: '200px' }}
+                />
               </Flex>
             </ToolbarItem>
           </ToolbarContent>

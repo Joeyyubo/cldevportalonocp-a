@@ -20,7 +20,7 @@ import {
 import { FileIcon, EllipsisVIcon, ArrowRightIcon } from '@patternfly/react-icons';
 
 const PORTALS = [
-  { id: 'internal', name: 'Internal portal', apiCount: 6 },
+  { id: 'internal', name: 'Internal APIs', apiCount: 6 },
   { id: 'ext1', name: 'External portal-1', apiCount: 6 },
   { id: 'ext2', name: 'External portal-2', apiCount: 6 },
   { id: 'ext3', name: 'External portal-3', apiCount: 6 },
@@ -51,7 +51,7 @@ const PortalsManagementPage = ({ onPortalClick }) => {
     >
       <Flex justifyContent={{ default: 'justifyContentSpaceBetween' }} alignItems={{ default: 'alignItemsFlexStart' }}>
         <FlexItem>
-          <Title headingLevel="h1" size="2xl">Portals</Title>
+          <Title headingLevel="h1" size="2xl">Portals management</Title>
           <p style={{ marginTop: '8px', color: 'var(--pf-v5-global--Color--200)' }}>
             Manage portal settings and configurations.
           </p>

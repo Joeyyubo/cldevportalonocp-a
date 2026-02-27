@@ -11,7 +11,10 @@ import {
   DropdownItem,
   DropdownList,
   MenuToggle,
-  Icon
+  Icon,
+  Tabs,
+  Tab,
+  TabTitleText
 } from '@patternfly/react-core';
 import {
   Table,
@@ -57,8 +60,13 @@ const PortalDetailPage = ({ portalName, onBack }) => {
   const [planPolicyOpen, setPlanPolicyOpen] = useState(false);
   const [lifecycleOpen, setLifecycleOpen] = useState(false);
   const [actionsOpenRowId, setActionsOpenRowId] = useState(null);
+  const [activeTabKey, setActiveTabKey] = useState('overview');
 
   const portalUrl = PORTAL_URLS[portalName] || `https://${portalName.toLowerCase().replace(/\s+/g, '-')}.us.portals.com/`;
+
+  const handleTabClick = (event, tabKey) => {
+    setActiveTabKey(tabKey);
+  };
 
   return (
     <>
@@ -69,16 +77,13 @@ const PortalDetailPage = ({ portalName, onBack }) => {
             isLink
             style={{ color: '#0066cc', cursor: 'pointer', textDecoration: 'underline' }}
           >
-            Portals
+            Portals management
           </BreadcrumbItem>
           <BreadcrumbItem isActive>{portalName}</BreadcrumbItem>
         </Breadcrumb>
         <Flex justifyContent={{ default: 'justifyContentSpaceBetween' }} alignItems={{ default: 'alignItemsFlexStart' }}>
           <FlexItem>
             <Title headingLevel="h1" size="2xl">{portalName}</Title>
-            <p style={{ marginTop: '8px', color: 'var(--pf-v5-global--Color--200)' }}>
-              Manage portal settings and configurations.
-            </p>
           </FlexItem>
           <FlexItem>
             <a
@@ -92,122 +97,151 @@ const PortalDetailPage = ({ portalName, onBack }) => {
             </a>
           </FlexItem>
         </Flex>
-        <Flex alignItems={{ default: 'alignItemsCenter' }} gap={{ default: 'gapMd' }} style={{ marginTop: '24px' }}>
-          <Dropdown
-            isOpen={planPolicyOpen}
-            onOpenChange={(open) => setPlanPolicyOpen(open)}
-            onSelect={() => setPlanPolicyOpen(false)}
-            toggle={(toggleRef) => (
-              <MenuToggle
-                ref={toggleRef}
-                onClick={() => setPlanPolicyOpen((prev) => !prev)}
-                isExpanded={planPolicyOpen}
-                variant="default"
-              >
-                <Icon style={{ marginRight: '8px' }}>
-                  <FilterIcon />
-                </Icon>
-                Plan policy
-              </MenuToggle>
-            )}
-          >
-            <DropdownList>
-              <DropdownItem key="default">Default</DropdownItem>
-              <DropdownItem key="bronze">Bronze</DropdownItem>
-              <DropdownItem key="silver">Silver</DropdownItem>
-              <DropdownItem key="gold">Gold</DropdownItem>
-            </DropdownList>
-          </Dropdown>
-          <Dropdown
-            isOpen={lifecycleOpen}
-            onOpenChange={(open) => setLifecycleOpen(open)}
-            onSelect={() => setLifecycleOpen(false)}
-            toggle={(toggleRef) => (
-              <MenuToggle
-                ref={toggleRef}
-                onClick={() => setLifecycleOpen((prev) => !prev)}
-                isExpanded={lifecycleOpen}
-                variant="default"
-              >
-                <Icon style={{ marginRight: '8px' }}>
-                  <FilterIcon />
-                </Icon>
-                Lifecycle
-              </MenuToggle>
-            )}
-          >
-            <DropdownList>
-              <DropdownItem key="pub">Published</DropdownItem>
-              <DropdownItem key="draft">Draft</DropdownItem>
-              <DropdownItem key="deprecated">Deprecated</DropdownItem>
-            </DropdownList>
-          </Dropdown>
-          <FlexItem align={{ default: 'alignRight' }}>
-            <Button variant="secondary">Import API</Button>
-          </FlexItem>
-        </Flex>
+        <Tabs
+          activeKey={activeTabKey}
+          onSelect={handleTabClick}
+          style={{ marginTop: '24px' }}
+        >
+          <Tab eventKey="overview" title={<TabTitleText>Overview</TabTitleText>} />
+          <Tab eventKey="published-apis" title={<TabTitleText>Published APIs</TabTitleText>} />
+          <Tab eventKey="editor" title={<TabTitleText>Editor</TabTitleText>} />
+          <Tab eventKey="settings" title={<TabTitleText>Settings</TabTitleText>} />
+        </Tabs>
+        {activeTabKey === 'published-apis' && (
+          <Flex alignItems={{ default: 'alignItemsCenter' }} gap={{ default: 'gapMd' }} style={{ marginTop: '24px' }}>
+            <Dropdown
+              isOpen={planPolicyOpen}
+              onOpenChange={(open) => setPlanPolicyOpen(open)}
+              onSelect={() => setPlanPolicyOpen(false)}
+              toggle={(toggleRef) => (
+                <MenuToggle
+                  ref={toggleRef}
+                  onClick={() => setPlanPolicyOpen((prev) => !prev)}
+                  isExpanded={planPolicyOpen}
+                  variant="default"
+                >
+                  <Icon style={{ marginRight: '8px' }}>
+                    <FilterIcon />
+                  </Icon>
+                  Plan policy
+                </MenuToggle>
+              )}
+            >
+              <DropdownList>
+                <DropdownItem key="default">Default</DropdownItem>
+                <DropdownItem key="bronze">Bronze</DropdownItem>
+                <DropdownItem key="silver">Silver</DropdownItem>
+                <DropdownItem key="gold">Gold</DropdownItem>
+              </DropdownList>
+            </Dropdown>
+            <Dropdown
+              isOpen={lifecycleOpen}
+              onOpenChange={(open) => setLifecycleOpen(open)}
+              onSelect={() => setLifecycleOpen(false)}
+              toggle={(toggleRef) => (
+                <MenuToggle
+                  ref={toggleRef}
+                  onClick={() => setLifecycleOpen((prev) => !prev)}
+                  isExpanded={lifecycleOpen}
+                  variant="default"
+                >
+                  <Icon style={{ marginRight: '8px' }}>
+                    <FilterIcon />
+                  </Icon>
+                  Lifecycle
+                </MenuToggle>
+              )}
+            >
+              <DropdownList>
+                <DropdownItem key="pub">Published</DropdownItem>
+                <DropdownItem key="draft">Draft</DropdownItem>
+                <DropdownItem key="deprecated">Deprecated</DropdownItem>
+              </DropdownList>
+            </Dropdown>
+            <FlexItem align={{ default: 'alignRight' }}>
+              <Button variant="secondary">Import API</Button>
+            </FlexItem>
+          </Flex>
+        )}
       </PageSection>
 
       <PageSection>
-        <Table aria-label={`${portalName} API products`}>
-          <Thead>
-            <Tr>
-              <Th sort={{ columnIndex: 0, direction: 'asc' }}>Name</Th>
-              <Th>Version</Th>
-              <Th>Status</Th>
-              <Th>Policy</Th>
-              <Th />
-            </Tr>
-          </Thead>
-          <Tbody>
-            {tableData.map((row) => (
-              <Tr key={row.id}>
-                <Td>
-                  <Button variant="link" isInline>
-                    {row.name}
-                  </Button>
-                </Td>
-                <Td>{row.version}</Td>
-                <Td>
-                  <Flex alignItems={{ default: 'alignItemsCenter' }} gap={{ default: 'gapXs' }}>
-                    <Icon>
-                      <CodeBranchIcon style={{ fontSize: '14px', color: 'var(--pf-v5-global--Color--200)' }} />
-                    </Icon>
-                    <span>{row.status}</span>
-                  </Flex>
-                </Td>
-                <Td>
-                  <Button variant="link" isInline>
-                    {row.policy}
-                  </Button>
-                </Td>
-                <Td>
-                  <Dropdown
-                    isOpen={actionsOpenRowId === row.id}
-                    onOpenChange={(open) => setActionsOpenRowId(open ? row.id : null)}
-                    onSelect={() => setActionsOpenRowId(null)}
-                    toggle={(toggleRef) => (
-                      <MenuToggle
-                        ref={toggleRef}
-                        aria-label="Actions"
-                        variant="plain"
-                        onClick={() => setActionsOpenRowId(actionsOpenRowId === row.id ? null : row.id)}
-                      >
-                        <EllipsisVIcon />
-                      </MenuToggle>
-                    )}
-                  >
-                    <DropdownList>
-                      <DropdownItem key="view">View details</DropdownItem>
-                      <DropdownItem key="edit">Edit</DropdownItem>
-                      <DropdownItem key="remove">Remove from portal</DropdownItem>
-                    </DropdownList>
-                  </Dropdown>
-                </Td>
+        {activeTabKey === 'overview' && (
+          <p style={{ color: 'var(--pf-v5-global--Color--200)' }}>
+            Portal overview and summary. Configure and monitor this portal from the tabs above.
+          </p>
+        )}
+        {activeTabKey === 'published-apis' && (
+          <Table aria-label={`${portalName} API products`}>
+            <Thead>
+              <Tr>
+                <Th sort={{ columnIndex: 0, direction: 'asc' }}>Name</Th>
+                <Th>Version</Th>
+                <Th>Status</Th>
+                <Th>Policy</Th>
+                <Th />
               </Tr>
-            ))}
-          </Tbody>
-        </Table>
+            </Thead>
+            <Tbody>
+              {tableData.map((row) => (
+                <Tr key={row.id}>
+                  <Td>
+                    <Button variant="link" isInline>
+                      {row.name}
+                    </Button>
+                  </Td>
+                  <Td>{row.version}</Td>
+                  <Td>
+                    <Flex alignItems={{ default: 'alignItemsCenter' }} gap={{ default: 'gapXs' }}>
+                      <Icon>
+                        <CodeBranchIcon style={{ fontSize: '14px', color: 'var(--pf-v5-global--Color--200)' }} />
+                      </Icon>
+                      <span>{row.status}</span>
+                    </Flex>
+                  </Td>
+                  <Td>
+                    <Button variant="link" isInline>
+                      {row.policy}
+                    </Button>
+                  </Td>
+                  <Td>
+                    <Dropdown
+                      isOpen={actionsOpenRowId === row.id}
+                      onOpenChange={(open) => setActionsOpenRowId(open ? row.id : null)}
+                      onSelect={() => setActionsOpenRowId(null)}
+                      toggle={(toggleRef) => (
+                        <MenuToggle
+                          ref={toggleRef}
+                          aria-label="Actions"
+                          variant="plain"
+                          onClick={() => setActionsOpenRowId(actionsOpenRowId === row.id ? null : row.id)}
+                        >
+                          <EllipsisVIcon />
+                        </MenuToggle>
+                      )}
+                    >
+                      <DropdownList>
+                        <DropdownItem key="view">View details</DropdownItem>
+                        <DropdownItem key="edit">Edit</DropdownItem>
+                        <DropdownItem key="remove">Remove from portal</DropdownItem>
+                      </DropdownList>
+                    </Dropdown>
+                  </Td>
+                </Tr>
+              ))}
+            </Tbody>
+          </Table>
+        )}
+        {activeTabKey === 'editor' && (
+          <p style={{ color: 'var(--pf-v5-global--Color--200)' }}>
+            Portal editor. Customize portal layout and content here.
+          </p>
+        )}
+        {activeTabKey === 'settings' && (
+          <p style={{ color: 'var(--pf-v5-global--Color--200)' }}>
+            Portal settings. Configure access, branding, and other options.
+          </p>
+        )}
       </PageSection>
     </>
   );
